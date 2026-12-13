@@ -1,0 +1,49 @@
+# secrets
+app_secrets.py
+secrets.py
+*.env
+.env
+
+# python
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# database
+oblivion.db
+
+# OS
+.DS_Store
+
+
+
+# Local historical backtest outputs
+/data/finmath_baseline/
+/data/finmath_corporate/
+/data/finmath_corporate_baseline/
+/data/finmath_corporate_expanded/
+/data/finmath_corporate_expanded_baseline/
+/data/finmath_risky/
+/data/finmath_risky_baseline/
+/data/finmath_risk_controls/
+/data/finmath_risk_controls_without_nika/
+/data/finmath_rating_b/
+/data/finmath_hold_to_maturity/
+/data/finmath_rating_floor/
+/data/finmath_market_benchmarks/
+/data/finmath_market_2018_2022/
+/data/finmath_historical_source/
+/data/finmath_historical_hold/
+/data/finmath_historical_eqob/
+/data/finmath_fixed_ticket/
+/data/finmath_index_baseline/
+/data/finmath_portfolio_index_mix/
+/data/finmath_portfolio_actual_ratings/
+/data/finmath_index_constituents/
+/data/finmath_half_indices/
