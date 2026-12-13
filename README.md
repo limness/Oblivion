@@ -1,60 +1,57 @@
-# Oblivion — Bond Value Analysis Tool
+# Oblivion
 
-Анализ стоимости облигаций и выявление рыночных неэффективностей на российском долговом рынке.
+Oblivion values Russian corporate bonds and flags securities whose prices or yields stand out. The live application builds bond baskets and displays valuations. The FinMath experiments replay those signals on historical data and compare them with simple alternatives such as investing entirely in LQDT.
 
-## Requirements
+## 1. How Oblivion values a bond
 
-- Python 3.10+
-- Tinkoff Invest API token ([получить здесь](https://www.tbank.ru/invest/settings/api/))
+Oblivion groups issues by credit rating and time to maturity. It discounts the coupon schedule and principal to estimate a clean price. The original discount rate is the Bank of Russia key rate plus a fixed credit premium for the issue's rating. Within each basket, it also computes an average yield to maturity (YTM) and fits a quadratic yield curve against duration.
 
-## Setup
+## 2. How signals become trades
 
-```bash
-# Install dependencies
-pip install -r requirements.txt
+1. **P+** flags a clean market price sufficiently below the DCF valuation.
+2. **Y+** flags a market YTM sufficiently above the basket average.
+3. **C+** flags a market YTM more than two residual standard deviations above the fitted curve.
 
-# Install Tinkoff SDK
-pip install t-tech-investments --index-url https://opensource.tbank.ru/api/v4/projects/238/packages/pypi/simple
+The backtest checks the three flags independently and requires at least two on the same close. A new qualifying episode can generate a purchase on the next trading session. The backtest uses ratings available before the signal date.
 
-# Configure API token — create app_secrets.py in the project root:
-echo 'TINKOFF_TOKEN = "your_token_here"' > app_secrets.py
-```
+## 3. Funded baseline
 
-## Run
+The frozen portfolio starts with RUB 1 million in **LQDT (VIM Liquidity)** on 3 January 2022 and runs through 30 December 2024. Each qualifying purchase costs 1% of portfolio NAV plus a 0.10% commission. The portfolio holds bonds to maturity or a recorded default. Coupons and principal return to LQDT. The model skips orders it cannot fund and makes no external deposits.
 
-```bash
-python main.py
-```
+The historical universe contains 213 unique issues drawn from the higher-weight half of the AAA, AA and A corporate index constituents at each prior year-end. Of these, 102 reached eligible signal baskets.
 
-Open http://127.0.0.1:8000 in browser.
+## 4. Hypotheses and tests
 
-Click **Refresh Data** on the dashboard to run the full pipeline:
-1. Scrape ~1000 bonds from SmartLab
-2. Match with Tinkoff API by ISIN, fetch real-time prices
-3. Fetch CBR key rate
-4. Group bonds into baskets (rating × maturity)
-5. Compute 6 DCF valuations per bond
-6. Detect pricing anomalies (Δ price, Δ yield, Δ curve)
+| Hypothesis | Role | Change | Primary metric |
+| --- | --- | --- | --- |
+| H2 | Principal | Replace the original DCF discount rate with the OFZ spot curve plus a Ridge-estimated credit spread. | Clean-price MAE |
+| H1 | Auxiliary | Replace the quadratic curve with NSS and compare both curves at the same rating grouping. | YTM MAE |
+| H3 | Auxiliary | Compare calibrated XGBoost with the two-anomaly entry rule. | False-positive rate, with a two-percentage-point TPR guardrail |
 
-## Pages
+H1 and H2 calibrate on 2021 data and trade over the same dates as the baseline. H3 uses eight sequential test windows in 2023–2024 and assesses whether signals predict 20-session outperformance rather than portfolio return. Exploratory inference uses paired date-block bootstrap and HAC regression, with Holm correction across the three hypotheses. Formal independent-replication tests were not performed.
 
-| Route | Description |
-|-------|-------------|
-| `/` | Dashboard — sortable table with color-coded bonds, filters |
-| `/bond/{id}` | Bond detail — all 6 valuations, market comparison |
-| `/basket/{id}` | Basket view — yield curve chart, member bonds |
-| `/anomalies` | Anomaly list — tabs by type (P+, Y+, C+, P+Y+, R) |
+## 5. Reproduce the research
 
-## API
+Run the baseline, the hypotheses and then the reporting scripts. The [FinMath guide](experiments/finmath/README.md) lists installation steps, required historical snapshots, exact commands and output paths.
 
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/api/run` | POST | Run full pipeline |
-| `/api/bonds` | GET | Filtered bond list with valuations |
-| `/api/bonds/{id}` | GET | Single bond detail |
-| `/api/baskets` | GET | All baskets with stats |
-| `/api/yield-curve/{id}` | GET | Yield curve data for Chart.js |
-| `/api/anomalies` | GET | Anomaly list |
-| `/api/stats` | GET | Summary statistics |
+The implementation is grouped into [portfolio](experiments/finmath/portfolio/), [hypotheses](experiments/finmath/hypotheses/) and [reporting](experiments/finmath/reporting/). The original module commands used in the PDF still work.
 
+## 6. Results
 
+| Comparison | Result |
+| --- | --- |
+| Funded Oblivion baseline | **+39.46%**, 24 purchases across seven issues |
+| LQDT / broad corporate bond index | +42.31% / +17.19% |
+| Key-rate benchmark / Sber deposit scenario | +46.14% / +30.15% |
+| H1: NSS | YTM MAE rose **9.65%** against the rating-level quadratic curve. The NSS portfolio returned **+32.35%**. |
+| H2: OFZ + Ridge | Clean-price MAE fell **51.56%**. Exploratory Holm-adjusted p-value **0.0003**. Portfolio return was **+42.63%**, compared with **+42.71%** for OFZ plus a fixed premium. |
+| H3: XGBoost | FPR rose from **0.89% to 2.10%**. The hypothesis of fewer false signals was not supported. |
+
+The Sber return is a scenario based on published annual offers. Eligibility for the 2024 rate on rolled-over funds was not verified. H2 supports more accurate price estimates on the historical sample. The study did not establish that Ridge itself improves portfolio returns.
+
+## Appendices
+
+- [FinMath report](output/pdf/oblivion_baseline.pdf) and [LaTeX source](output/pdf/oblivion_baseline.tex)
+- [Figures and daily return charts](output/pdf/oblivion_figures.pdf)
+- [Oblivion 2.0 exploratory model comparison](output/research/oblivion_20_results.md)
+- [Run the live app and browse its API](experiments/finmath/README.md#appendix-live-application)
