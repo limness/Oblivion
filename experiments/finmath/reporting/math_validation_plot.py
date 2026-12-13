@@ -8,7 +8,7 @@ import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 from matplotlib.ticker import PercentFormatter
 
-from experiments.finmath.corporate_baseline import read_table
+from experiments.finmath.core.corporate_baseline import read_table
 from experiments.finmath.hypotheses.math_validation import CAPITAL, H1, H2, OUT
 
 

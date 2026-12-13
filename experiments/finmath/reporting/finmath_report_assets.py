@@ -6,7 +6,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 
-from experiments.finmath.corporate_baseline import read_table
+from experiments.finmath.core.corporate_baseline import read_table
 from experiments.finmath.hypotheses.finmath_h3 import OUT
 
 FIGURES = Path("data/figures")

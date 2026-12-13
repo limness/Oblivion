@@ -15,11 +15,11 @@ from sklearn.isotonic import IsotonicRegression
 from app.config import CURVE_ANOMALY_ZSCORE
 from app.services.comparison import _classify_anomaly
 from app.services.valuation import compute_all_valuations, compute_discount_rate
-from .baseline import signal, write_csv
-from .corporate_baseline import read_table
-from .half_index_hold import SOURCE, load_panel
-from .index_baseline import MIN_BASKET, portfolio
-from .risky_baseline import FEE
+from experiments.finmath.core.baseline import signal, write_csv
+from experiments.finmath.core.corporate_baseline import read_table
+from experiments.finmath.core.half_index_hold import SOURCE, load_panel
+from experiments.finmath.core.index_baseline import MIN_BASKET, portfolio
+from experiments.finmath.core.risky_baseline import FEE
 
 HORIZON = 20
 WEIGHTS = (0, .25, .5, .75, 1)
@@ -307,7 +307,7 @@ def main():
                         help="External CSV of independent paired replications, with an ID and baseline/treatment metrics")
     args = parser.parse_args()
     raw, _, _, _, _, days, panel, events = load_panel()
-    from .baseline import key_rate_portfolio
+    from experiments.finmath.core.baseline import key_rate_portfolio
     cash_growth = {row["date"]: 1 + row["daily_return"] for row in key_rate_portfolio(days, raw["rates"])}
     labels = forward_labels(days, panel, events)
     baseline = {(day, b.secid): b.anomaly_code for day in days for b in panel[day].values()}

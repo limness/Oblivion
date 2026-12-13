@@ -8,9 +8,9 @@ from math import exp, log, sqrt
 
 from scipy.special import ndtr
 
-from .baseline import write_csv
-from .corporate_baseline import read_table
-from .half_index_hold import DATA, SOURCE
+from experiments.finmath.core.baseline import write_csv
+from experiments.finmath.core.corporate_baseline import read_table
+from experiments.finmath.core.half_index_hold import DATA, SOURCE
 
 RESERVE = 100_000
 PREMIUM_MARKUP = .10
@@ -96,7 +96,7 @@ def overlay(nav, orders, quotes, repayments, defaults, rates, vol, reserve=RESER
 
 
 def main():
-    from .risky_baseline import DEFAULTS
+    from experiments.finmath.core.risky_baseline import DEFAULTS
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--two-anomalies", action="store_true", help="Hedge the two-anomaly trade tape using its existing LQDT balance")

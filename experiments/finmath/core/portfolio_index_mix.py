@@ -8,11 +8,11 @@ from statistics import mean
 import pyarrow.parquet as pq
 
 from app.utils import rating_to_group
-from .baseline import key_rate_portfolio, write_csv
-from .corporate_baseline import read_table
-from .index_baseline import (RATING_FILES, apply_ratings, configure_signals, compute_ir,
+from experiments.finmath.core.baseline import key_rate_portfolio, write_csv
+from experiments.finmath.core.corporate_baseline import read_table
+from experiments.finmath.core.index_baseline import (RATING_FILES, apply_ratings, configure_signals, compute_ir,
                              monthly_comparison, portfolio, rating_history)
-from .risky_baseline import prepare
+from experiments.finmath.core.risky_baseline import prepare
 
 DATA = Path("data")
 OUTPUT = DATA / "finmath_portfolio_actual_ratings"

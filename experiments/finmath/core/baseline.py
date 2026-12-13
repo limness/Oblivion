@@ -19,7 +19,7 @@ from app.services.comparison import _classify_anomaly, _classify_color, _fit_yie
 from app.services.valuation import compute_all_valuations, compute_discount_rate
 from app.utils import maturity_to_group, rating_to_group
 
-from .sources import download
+from experiments.finmath.core.sources import download
 
 SECIDS = ("SU26235RMFS0", "SU26236RMFS8", "SU26237RMFS6",
           "SU26238RMFS4", "SU26239RMFS2", "SU26240RMFS0")

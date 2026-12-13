@@ -23,9 +23,9 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import SplineTransformer, StandardScaler
 from threadpoolctl import threadpool_limits
 
-from experiments.finmath.baseline import key_rate_portfolio, write_csv
-from experiments.finmath.corporate_baseline import read_table
-from experiments.finmath.half_index_hold import DATA, SOURCE, load_panel
+from experiments.finmath.core.baseline import key_rate_portfolio, write_csv
+from experiments.finmath.core.corporate_baseline import read_table
+from experiments.finmath.core.half_index_hold import DATA, SOURCE, load_panel
 from experiments.finmath.hypotheses.math_validation import OUT as MATH
 from experiments.finmath.hypotheses.math_validation import (
     dcf,
@@ -37,9 +37,9 @@ from experiments.finmath.hypotheses.math_validation import (
     ridge_features,
     spread_from_price,
 )
-from experiments.finmath.index_baseline import MIN_BASKET
-from experiments.finmath.research_hold import forward_labels, quality
-from experiments.finmath.risky_baseline import FEE, simulate
+from experiments.finmath.core.index_baseline import MIN_BASKET
+from experiments.finmath.core.research_hold import forward_labels, quality
+from experiments.finmath.core.risky_baseline import FEE, simulate
 
 OUT = SOURCE / "oblivion_20"
 CAPITAL = 1_000_000
@@ -333,7 +333,7 @@ def inference(keys, actual, baseline, forecast, navs):
 def load_issuers(workbook):
     result = {
         r["isin"]: r["issuer"]
-        for r in read_table(Path(__file__).resolve().parents[1] / "risky_issuers.csv")
+        for r in read_table(Path(__file__).with_name("risky_issuers.csv"))
     }
     if workbook:
         from openpyxl import load_workbook
@@ -572,8 +572,8 @@ def main():
         fraction_of_nav=True,
         marked_positions=positions,
     )
-    from experiments.finmath.index_baseline import RATING_FILES, rating_history
-    from experiments.finmath.portfolio_index_mix import INDEXES, weights
+    from experiments.finmath.core.index_baseline import RATING_FILES, rating_history
+    from experiments.finmath.core.portfolio_index_mix import INDEXES, weights
 
     history = rating_history(*RATING_FILES, SOURCE / "acra_issue_ratings.csv")
     for i, day in enumerate(days[:-1]):

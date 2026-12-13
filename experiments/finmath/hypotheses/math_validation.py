@@ -19,12 +19,12 @@ from sklearn.preprocessing import StandardScaler
 
 from app.config import PRICE_ANOMALY_BY_RATING, YIELD_ANOMALY_BY_RATING
 from app.utils import get_risk_premium, maturity_to_group, rating_to_group
-from experiments.finmath.baseline import key_rate_portfolio, write_csv
-from experiments.finmath.corporate_baseline import read_table
-from experiments.finmath.half_index_hold import DATA, SOURCE, load_panel
-from experiments.finmath.index_baseline import MIN_BASKET, RATING_FILES, rating_history
-from experiments.finmath.research_hold import forward_labels, quality
-from experiments.finmath.risky_baseline import (
+from experiments.finmath.core.baseline import key_rate_portfolio, write_csv
+from experiments.finmath.core.corporate_baseline import read_table
+from experiments.finmath.core.half_index_hold import DATA, SOURCE, load_panel
+from experiments.finmath.core.index_baseline import MIN_BASKET, RATING_FILES, rating_history
+from experiments.finmath.core.research_hold import forward_labels, quality
+from experiments.finmath.core.risky_baseline import (
     DEFAULTS,
     UNVERIFIED,
     risky_bond,

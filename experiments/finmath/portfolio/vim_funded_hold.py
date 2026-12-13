@@ -1,6 +1,7 @@
 """Run Oblivion with 1% NAV tickets and remaining capital in LQDT."""
 
 import argparse
+import itertools
 from bisect import bisect_right
 
 from app.config import (
@@ -8,10 +9,10 @@ from app.config import (
     PRICE_ANOMALY_BY_RATING,
     YIELD_ANOMALY_BY_RATING,
 )
-from experiments.finmath.baseline import write_csv
-from experiments.finmath.corporate_baseline import read_table
-from experiments.finmath.half_index_hold import DATA, SOURCE, load_panel
-from experiments.finmath.risky_baseline import simulate
+from experiments.finmath.core.baseline import write_csv
+from experiments.finmath.core.corporate_baseline import read_table
+from experiments.finmath.core.half_index_hold import DATA, SOURCE, load_panel
+from experiments.finmath.core.risky_baseline import simulate
 
 CAPITAL = 1_000_000
 TICKET_FRACTION = 0.01
@@ -66,7 +67,7 @@ def main():
     returns = dict(
         zip(
             days,
-            [0, *(last / first - 1 for first, last in zip(marks, marks[1:]))],
+            [0, *(last / first - 1 for first, last in itertools.pairwise(marks))],
             strict=True,
         )
     )

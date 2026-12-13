@@ -3,9 +3,9 @@ from pathlib import Path
 
 import requests
 
-from .baseline import calendar_year_returns, write_csv
-from .corporate_baseline import read_table
-from .sources import paginated
+from experiments.finmath.core.baseline import calendar_year_returns, write_csv
+from experiments.finmath.core.corporate_baseline import read_table
+from experiments.finmath.core.sources import paginated
 
 BASE = Path("data/finmath_rating_floor")
 FUND = "/history/engines/stock/markets/shares/boards/TQTF/securities/"

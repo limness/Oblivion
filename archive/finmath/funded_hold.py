@@ -2,9 +2,9 @@
 import argparse
 import json
 
-from .baseline import key_rate_portfolio, write_csv
-from .corporate_baseline import read_table
-from .half_index_hold import DATA, SOURCE
+from experiments.finmath.core.baseline import key_rate_portfolio, write_csv
+from experiments.finmath.core.corporate_baseline import read_table
+from experiments.finmath.core.half_index_hold import DATA, SOURCE
 
 
 def replay(rows, rates, capital):

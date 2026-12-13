@@ -9,7 +9,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.ticker import PercentFormatter
 
-from experiments.finmath.corporate_baseline import read_table
+from experiments.finmath.core.corporate_baseline import read_table
 from experiments.finmath.hypotheses.oblivion_20 import METHODS, OUT
 
 REPORT = Path("output/research/oblivion_20_results.md")

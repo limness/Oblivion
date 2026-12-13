@@ -1,57 +1,48 @@
 # Oblivion
 
-Oblivion values Russian corporate bonds and flags securities whose prices or yields stand out. The live application builds bond baskets and displays valuations. The FinMath experiments replay those signals on historical data and compare them with simple alternatives such as investing entirely in LQDT.
+Oblivion values Russian corporate bonds using discounted cash flows and compares them with peers of similar rating and maturity.
 
-## 1. How Oblivion values a bond
+## 1. Signals
 
-Oblivion groups issues by credit rating and time to maturity. It discounts the coupon schedule and principal to estimate a clean price. The original discount rate is the Bank of Russia key rate plus a fixed credit premium for the issue's rating. Within each basket, it also computes an average yield to maturity (YTM) and fits a quadratic yield curve against duration.
+- **P+** flags a market price below the DCF valuation by more than the rating-specific threshold.
+- **Y+** flags a yield sufficiently above the basket average.
+- **C+** flags a yield more than two residual standard deviations above the fitted yield curve.
 
-## 2. How signals become trades
+## 2. Baseline
 
-1. **P+** flags a clean market price sufficiently below the DCF valuation.
-2. **Y+** flags a market YTM sufficiently above the basket average.
-3. **C+** flags a market YTM more than two residual standard deviations above the fitted curve.
+The portfolio starts with RUB 1 million in LQDT and runs from 3 January 2022 to 30 December 2024. Two simultaneous anomalies trigger a next-session order for 1% of NAV, plus a 0.10% commission. The portfolio holds each bond to maturity or a recorded default. Coupons and principal return to LQDT.
 
-The backtest checks the three flags independently and requires at least two on the same close. A new qualifying episode can generate a purchase on the next trading session. The backtest uses ratings available before the signal date.
+## 3. Run
 
-## 3. Funded baseline
+From the repository root in an environment with Python 3.10+:
 
-The frozen portfolio starts with RUB 1 million in **LQDT (VIM Liquidity)** on 3 January 2022 and runs through 30 December 2024. Each qualifying purchase costs 1% of portfolio NAV plus a 0.10% commission. The portfolio holds bonds to maturity or a recorded default. Coupons and principal return to LQDT. The model skips orders it cannot fund and makes no external deposits.
+```sh
+python -m pip install -r requirements.txt -r experiments/finmath/requirements-research.txt
+python -m experiments.finmath.dataset --download  # Omit --download to check cached data
+python -m experiments.finmath.portfolio          # Baseline backtest
+python -m experiments.finmath.hypotheses         # H1–H3, tests and figures
+```
 
-The historical universe contains 213 unique issues drawn from the higher-weight half of the AAA, AA and A corporate index constituents at each prior year-end. Of these, 102 reached eligible signal baskets.
+[Inputs and outputs](experiments/finmath/README.md)
 
-## 4. Hypotheses and tests
+## 4. Hypotheses
 
-| Hypothesis | Role | Change | Primary metric |
-| --- | --- | --- | --- |
-| H2 | Principal | Replace the original DCF discount rate with the OFZ spot curve plus a Ridge-estimated credit spread. | Clean-price MAE |
-| H1 | Auxiliary | Replace the quadratic curve with NSS and compare both curves at the same rating grouping. | YTM MAE |
-| H3 | Auxiliary | Compare calibrated XGBoost with the two-anomaly entry rule. | False-positive rate, with a two-percentage-point TPR guardrail |
+| ID | Change | Primary metric |
+| --- | --- | --- |
+| H1 | Replace the rating-level quadratic curve with NSS. | Lower YTM MAE |
+| H2 | Use the OFZ spot curve and a Ridge-estimated credit spread for the corporate bond DCF. | Lower clean-price MAE |
+| H3 | Replace the two-anomaly entry rule with XGBoost. | Lower FPR, with TPR at most 2 percentage points below baseline |
 
-H1 and H2 calibrate on 2021 data and trade over the same dates as the baseline. H3 uses eight sequential test windows in 2023–2024 and assesses whether signals predict 20-session outperformance rather than portfolio return. Exploratory inference uses paired date-block bootstrap and HAC regression, with Holm correction across the three hypotheses. Formal independent-replication tests were not performed.
+H1 and H2 calibrate on 2021 and test on 2022–2024. H3 uses eight sequential test windows in 2023–2024. The decisions below use a paired 40-session block bootstrap with Holm correction across H1–H3 at α = 0.05. Formal tests requiring independent replications are **NOT PERFORMED**.
 
-## 5. Reproduce the research
+## 5. Results
 
-Run the baseline, the hypotheses and then the reporting scripts. The [FinMath guide](experiments/finmath/README.md) lists installation steps, required historical snapshots, exact commands and output paths.
+| Test | Observed effect | Holm-adjusted p | Exploratory decision |
+| --- | --- | ---: | --- |
+| H1 · NSS | YTM MAE rose 9.65%. | 1.0000 | **DO NOT REJECT H₀** |
+| H2 · Dynamic DCF + Ridge | Clean-price MAE fell 51.56%. | 0.0003 | **REJECT H₀** |
+| H3 · XGBoost | FPR rose from 0.89% to 2.10%. | 1.0000 | **DO NOT REJECT H₀** |
 
-The implementation is grouped into [portfolio](experiments/finmath/portfolio/), [hypotheses](experiments/finmath/hypotheses/) and [reporting](experiments/finmath/reporting/). The original module commands used in the PDF still work.
+Portfolio return was **+39.46%** for baseline, **+32.35%** for NSS, **+42.63%** for OFZ + Ridge and **+42.71%** for OFZ + fixed premium. Benchmarks were **+42.31%** for LQDT, **+17.19%** for RUCBTRNS, **+46.14%** for the key-rate benchmark and **+30.15%** for the Sber deposit scenario. H2 tests the improvement in price accuracy.
 
-## 6. Results
-
-| Comparison | Result |
-| --- | --- |
-| Funded Oblivion baseline | **+39.46%**, 24 purchases across seven issues |
-| LQDT / broad corporate bond index | +42.31% / +17.19% |
-| Key-rate benchmark / Sber deposit scenario | +46.14% / +30.15% |
-| H1: NSS | YTM MAE rose **9.65%** against the rating-level quadratic curve. The NSS portfolio returned **+32.35%**. |
-| H2: OFZ + Ridge | Clean-price MAE fell **51.56%**. Exploratory Holm-adjusted p-value **0.0003**. Portfolio return was **+42.63%**, compared with **+42.71%** for OFZ plus a fixed premium. |
-| H3: XGBoost | FPR rose from **0.89% to 2.10%**. The hypothesis of fewer false signals was not supported. |
-
-The Sber return is a scenario based on published annual offers. Eligibility for the 2024 rate on rolled-over funds was not verified. H2 supports more accurate price estimates on the historical sample. The study did not establish that Ridge itself improves portfolio returns.
-
-## Appendices
-
-- [FinMath report](output/pdf/oblivion_baseline.pdf) and [LaTeX source](output/pdf/oblivion_baseline.tex)
-- [Figures and daily return charts](output/pdf/oblivion_figures.pdf)
-- [Oblivion 2.0 exploratory model comparison](output/research/oblivion_20_results.md)
-- [Run the live app and browse its API](experiments/finmath/README.md#appendix-live-application)
+[Report](output/pdf/oblivion_baseline.pdf) · [Figures](output/pdf/oblivion_figures.pdf) · [Live app setup](experiments/finmath/README.md#live-app)

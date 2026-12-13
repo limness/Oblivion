@@ -6,12 +6,12 @@ from pathlib import Path
 
 import pyarrow.parquet as pq
 
-from .baseline import key_rate_portfolio, write_csv
-from .corporate_baseline import read_table
-from .index_baseline import (MIN_BASKET, RATING_FILES, apply_ratings, compute_ir, configure_signals,
+from experiments.finmath.core.baseline import key_rate_portfolio, write_csv
+from experiments.finmath.core.corporate_baseline import read_table
+from experiments.finmath.core.index_baseline import (MIN_BASKET, RATING_FILES, apply_ratings, compute_ir, configure_signals,
                              monthly_comparison, portfolio, rating_history)
-from .portfolio_index_mix import INDEXES, annual, weights
-from .risky_baseline import DEFAULTS, prepare
+from experiments.finmath.core.portfolio_index_mix import INDEXES, annual, weights
+from experiments.finmath.core.risky_baseline import DEFAULTS, prepare
 
 DATA = Path("data")
 SOURCE = DATA / "finmath_half_indices"

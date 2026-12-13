@@ -3,9 +3,9 @@ from datetime import date
 import json
 from pathlib import Path
 
-from .baseline import calendar_year_returns, key_rate_portfolio, write_csv
-from .historical_hold import load_history
-from .risky_baseline import simulate
+from experiments.finmath.core.baseline import calendar_year_returns, key_rate_portfolio, write_csv
+from archive.finmath.historical_hold import load_history
+from experiments.finmath.core.risky_baseline import simulate
 
 TICKET = 1000
 OUTPUT = Path("data/finmath_fixed_ticket")

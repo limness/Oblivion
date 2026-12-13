@@ -16,11 +16,10 @@ from scipy import stats
 from app.services.valuation import compute_all_valuations, compute_discount_rate
 from app.utils import rating_to_group, rating_to_score
 
-from .baseline import key_rate_portfolio, signal, write_csv
-from .corporate_baseline import read_table
-from .fixed_ticket import TICKET
-from .market_benchmarks import INDEX, closes
-from .risky_baseline import MIN_BASKET, prepare, simulate
+from experiments.finmath.core.baseline import key_rate_portfolio, signal, write_csv
+from experiments.finmath.core.corporate_baseline import read_table
+from experiments.finmath.core.market_benchmarks import INDEX, closes
+from experiments.finmath.core.risky_baseline import MIN_BASKET, prepare, simulate
 
 DATA = Path("data")
 RATING_FILES = tuple(Path(__file__).with_name(name) for name in (
@@ -31,6 +30,7 @@ INDEX_BY_SEGMENT = {
 }
 SHORT_INDEX = {"BBB": "RUCBITRBBB3Y", "BB": "RUCBITRBB3Y"}
 MIN_MONTHS = 6
+TICKET = 1_000
 
 
 def index_history(session, ticker, first, last, output, cached):

@@ -6,10 +6,10 @@ from collections import defaultdict
 import numpy as np
 from scipy.stats import norm
 
-from experiments.finmath.baseline import write_csv
-from experiments.finmath.half_index_hold import SOURCE, load_panel
+from experiments.finmath.core.baseline import write_csv
+from experiments.finmath.core.half_index_hold import SOURCE, load_panel
 from experiments.finmath.portfolio.vim_funded_hold import anomaly_count
-from experiments.finmath.research_hold import (
+from experiments.finmath.core.research_hold import (
     HORIZON,
     boosted,
     folds,

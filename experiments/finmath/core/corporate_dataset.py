@@ -9,7 +9,7 @@ import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
-from .sources import HISTORY_COLUMNS, MARKET, paginated
+from experiments.finmath.core.sources import HISTORY_COLUMNS, MARKET, paginated
 
 # RUB candidates from final_result.xlsx, one issue per corporate issuer.
 ISINS = (

@@ -3,9 +3,9 @@ from collections import defaultdict
 import json
 
 from app.services.comparison import _classify_anomaly
-from .half_index_hold import SOURCE, load_panel
-from .index_baseline import MIN_BASKET, portfolio
-from .research_hold import HORIZON, forward_labels, nss_fit, quality
+from experiments.finmath.core.half_index_hold import SOURCE, load_panel
+from experiments.finmath.core.index_baseline import MIN_BASKET, portfolio
+from experiments.finmath.core.research_hold import HORIZON, forward_labels, nss_fit, quality
 
 MIN_SIGNAL_RETENTION = .90
 THRESHOLDS = (-1., -.5, 0., .5, 1., 1.5, 2., 2.5)

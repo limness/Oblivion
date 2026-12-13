@@ -11,8 +11,8 @@ from types import SimpleNamespace
 from app.services.valuation import compute_all_valuations, compute_discount_rate
 from app.utils import maturity_to_group, rating_to_group
 
-from .baseline import key_rate_portfolio, make_panel, metrics, signal, trade, write_csv
-from .corporate_baseline import read_table
+from experiments.finmath.core.baseline import key_rate_portfolio, make_panel, metrics, signal, trade, write_csv
+from experiments.finmath.core.corporate_baseline import read_table
 
 # First missed-payment dates. Only include cases verified against disclosures.
 DEFAULTS = {

@@ -2,9 +2,9 @@
 import json
 from pathlib import Path
 
-from .baseline import key_rate_portfolio, metrics, write_csv
-from .corporate_baseline import read_table
-from .risky_baseline import prepare, simulate
+from experiments.finmath.core.baseline import key_rate_portfolio, metrics, write_csv
+from experiments.finmath.core.corporate_baseline import read_table
+from experiments.finmath.core.risky_baseline import prepare, simulate
 
 DATA = Path("data")
 OUTPUT = DATA / "finmath_historical_hold"

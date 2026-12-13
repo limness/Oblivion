@@ -5,8 +5,8 @@ import csv
 import json
 from pathlib import Path
 
-from .baseline import run
-from .corporate_dataset import START, END
+from experiments.finmath.core.baseline import run
+from experiments.finmath.core.corporate_dataset import START, END
 
 MIN_COVERAGE = 0.95
 RATING_PROXY = "BBB"

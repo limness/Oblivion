@@ -5,11 +5,11 @@ from pathlib import Path
 
 from app.utils import rating_to_score
 
-from .baseline import metrics, write_csv
-from .corporate_baseline import read_table
-from .risky_baseline import prepare, simulate
+from experiments.finmath.core.baseline import metrics, write_csv
+from experiments.finmath.core.corporate_baseline import read_table
+from experiments.finmath.core.risky_baseline import prepare, simulate
 
-RATINGS = Path(__file__).with_name("verified_rating_history.csv")
+RATINGS = Path("experiments/finmath/core/verified_rating_history.csv")
 OUTPUT = Path("data/finmath_rating_floor")
 
 
